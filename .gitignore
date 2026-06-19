@@ -1,0 +1,7 @@
+# Local env or system files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.idea/
+.vscode/
