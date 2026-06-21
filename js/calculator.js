@@ -203,7 +203,7 @@ const CarbonCalc = (() => {
         recycledMaterials: ['paper', 'plastic', 'glass', 'metal']
     };
 
-    return {
+    const exportsObj = {
         FACTORS,
         calculateEnergy,
         calculateTransport,
@@ -212,4 +212,10 @@ const CarbonCalc = (() => {
         calculateFullFootprint,
         defaultInputs
     };
+
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = exportsObj;
+    }
+
+    return exportsObj;
 })();

@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
         inputs: { ...CarbonCalc.defaultInputs },
         pledgedActions: [],
         reductionGoalPct: 15,
+        offsetTrees: 0,
         quiz: {
             active: false,
             currentQuestion: 0,
@@ -59,6 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (parsed.reductionGoalPct !== undefined) state.reductionGoalPct = parsed.reductionGoalPct;
                 if (parsed.initialSetupFootprint !== undefined) state.initialSetupFootprint = parsed.initialSetupFootprint;
                 if (parsed.quizScore !== undefined) state.quiz.score = parsed.quizScore;
+                if (parsed.offsetTrees !== undefined) state.offsetTrees = parsed.offsetTrees;
             }
 
             // Sync user preference theme
@@ -82,7 +84,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 pledgedActions: state.pledgedActions,
                 reductionGoalPct: state.reductionGoalPct,
                 initialSetupFootprint: state.initialSetupFootprint,
-                quizScore: state.quiz.score
+                quizScore: state.quiz.score,
+                offsetTrees: state.offsetTrees
             };
             localStorage.setItem('netzeroiq_state', JSON.stringify(stateToSave));
         } catch (e) {
@@ -250,6 +253,59 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Render active pledges lists on dashboard
         renderActivePledgesList();
+
+        // --- TREE OFFSET SIMULATOR UPDATES ---
+        const offsetTonne = state.offsetTrees / 50.0;
+        const netFootprint = Math.max(0, currentFootprint - offsetTonne);
+
+        const valRemainingFootprintEl = document.getElementById('valRemainingFootprint');
+        if (valRemainingFootprintEl) {
+            valRemainingFootprintEl.textContent = `${currentFootprint.toFixed(1)} t`;
+        }
+        const valNetFootprintEl = document.getElementById('valNetFootprint');
+        if (valNetFootprintEl) {
+            valNetFootprintEl.textContent = `${netFootprint.toFixed(2)} t`;
+        }
+        const lblTreesPlantedEl = document.getElementById('lblTreesPlanted');
+        if (lblTreesPlantedEl) {
+            lblTreesPlantedEl.textContent = `${state.offsetTrees} Trees`;
+        }
+
+        const forestDisplay = document.getElementById('treeForestDisplay');
+        if (forestDisplay) {
+            const treeCount = Math.floor(state.offsetTrees / 5);
+            let html = '';
+            for (let i = 0; i < treeCount; i++) {
+                html += (i % 2 === 0) ? '🌲' : '🌳';
+            }
+            forestDisplay.innerHTML = html;
+        }
+
+        // --- LINKEDIN SHARE GENERATOR UPDATES ---
+        const sharePreviewEl = document.getElementById('shareTextPreview');
+        if (sharePreviewEl) {
+            sharePreviewEl.textContent = 
+`🌍 My Net-Zero Journey with NetZeroIQ! 
+
+I just calculated my carbon footprint and here is my sustainability progress:
+• Baseline Carbon Footprint: ${baseTotal.toFixed(1)} t CO₂e/year
+• Pledged Reductions: ${adjustedSavings.toFixed(1)} t CO₂e/year
+• Virtual Trees Planted: ${state.offsetTrees} 🌲 (offsetting ${offsetTonne.toFixed(1)} t CO₂e/year)
+• My Current Net Footprint: ${netFootprint.toFixed(2)} t CO₂e/year
+
+Every tree planted and action taken counts towards a cooler planet. Calculate your carbon footprint and join the challenge! 🚀
+#NetZeroIQ #Sustainability #CarbonFootprint #ActOnClimate`;
+        }
+
+        // --- ECO-CERTIFICATE BUTTON STATUS ---
+        const downloadCertBtn = document.getElementById('btnDownloadCert');
+        if (downloadCertBtn) {
+            if (baseTotal > 0) {
+                downloadCertBtn.removeAttribute('disabled');
+            } else {
+                downloadCertBtn.setAttribute('disabled', 'true');
+            }
+        }
     }
 
     // Goal Range Slider handler
@@ -260,6 +316,292 @@ document.addEventListener('DOMContentLoaded', () => {
         updateAnalytics();
         saveState();
     });
+
+    // Tree Offset Simulator Slider handler
+    const offsetSlider = document.getElementById('sliderOffsetTrees');
+    if (offsetSlider) {
+        offsetSlider.addEventListener('input', (e) => {
+            state.offsetTrees = parseInt(e.target.value) || 0;
+            updateAnalytics();
+            saveState();
+        });
+    }
+
+    // LinkedIn Share: Copy Text
+    const btnCopyShareText = document.getElementById('btnCopyShareText');
+    if (btnCopyShareText) {
+        btnCopyShareText.addEventListener('click', () => {
+            const previewEl = document.getElementById('shareTextPreview');
+            if (previewEl) {
+                navigator.clipboard.writeText(previewEl.textContent)
+                    .then(() => {
+                        showToast("Share text copied to clipboard!", "success");
+                    })
+                    .catch(err => {
+                        console.error("Failed to copy text: ", err);
+                        showToast("Failed to copy text to clipboard.", "danger");
+                    });
+            }
+        });
+    }
+
+    // LinkedIn Share: Share offsite Redirect
+    const btnShareLinkedIn = document.getElementById('btnShareLinkedIn');
+    if (btnShareLinkedIn) {
+        btnShareLinkedIn.addEventListener('click', () => {
+            const shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://net-zero-iq.vercel.app/')}`;
+            window.open(shareUrl, '_blank', 'width=600,height=600');
+        });
+    }
+
+    // HTML5 Canvas Certificate Generator
+    function downloadCertificate() {
+        const canvas = document.getElementById('certCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        const width = canvas.width;
+        const height = canvas.height;
+
+        // 1. Background Fill: Clean, elegant off-white to soft mint gradient
+        const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+        bgGrad.addColorStop(0, '#f8fafc');
+        bgGrad.addColorStop(1, '#ecfdf5');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // 2. Outer Border (Deep Forest Green)
+        ctx.strokeStyle = '#064e3b';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(20, 20, width - 40, height - 40);
+
+        // 3. Inner Border (Accent Emerald)
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(32, 32, width - 64, height - 64);
+
+        // 4. Corner Ornaments (Classic geometric decoration)
+        ctx.fillStyle = '#059669';
+        // Top-Left Corner
+        ctx.beginPath();
+        ctx.moveTo(20, 20);
+        ctx.lineTo(60, 20);
+        ctx.lineTo(20, 60);
+        ctx.closePath();
+        ctx.fill();
+
+        // Top-Right Corner
+        ctx.beginPath();
+        ctx.moveTo(width - 20, 20);
+        ctx.lineTo(width - 60, 20);
+        ctx.lineTo(width - 20, 60);
+        ctx.closePath();
+        ctx.fill();
+
+        // Bottom-Left Corner
+        ctx.beginPath();
+        ctx.moveTo(20, height - 20);
+        ctx.lineTo(60, height - 20);
+        ctx.lineTo(20, height - 60);
+        ctx.closePath();
+        ctx.fill();
+
+        // Bottom-Right Corner
+        ctx.beginPath();
+        ctx.moveTo(width - 20, height - 20);
+        ctx.lineTo(width - 60, height - 20);
+        ctx.lineTo(width - 20, height - 60);
+        ctx.closePath();
+        ctx.fill();
+
+        // 5. Header Title
+        ctx.font = 'bold 12px "DM Sans", sans-serif';
+        ctx.fillStyle = '#047857';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('NETZEROIQ CARBON AWARENESS PLATFORM', width / 2, 70);
+
+        ctx.font = 'italic 16px "DM Sans", sans-serif';
+        ctx.fillStyle = '#475569';
+        ctx.fillText('Certificate of Eco-Commitment', width / 2, 105);
+
+        // 6. Presentation text
+        ctx.font = 'normal 14px "DM Sans", sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('This certificate is proudly awarded to', width / 2, 145);
+
+        // 7. Recipient Name & Badge Title
+        const badge = EcoQuiz.getBadge(state.quiz.score);
+        ctx.font = 'bold 32px "DM Sans", sans-serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText('Eco Explorer', width / 2, 185);
+
+        ctx.font = 'bold 18px "DM Sans", sans-serif';
+        ctx.fillStyle = '#059669';
+        ctx.fillText(`Rank: ${badge.title} ${badge.icon}`, width / 2, 220);
+
+        // 8. Description
+        ctx.font = 'normal 14px "DM Sans", sans-serif';
+        ctx.fillStyle = '#475569';
+        ctx.fillText('for exceptional commitment to neutralizing carbon emissions and raising environmental awareness.', width / 2, 260);
+
+        // 9. Key Accomplishments Card (Drawn inside a rounded rectangle)
+        const cardX = 100;
+        const cardY = 290;
+        const cardW = 600;
+        const cardH = 150;
+        const radius = 12;
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.05)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 4;
+
+        ctx.beginPath();
+        ctx.moveTo(cardX + radius, cardY);
+        ctx.lineTo(cardX + cardW - radius, cardY);
+        ctx.quadraticCurveTo(cardX + cardW, cardY, cardX + cardW, cardY + radius);
+        ctx.lineTo(cardX + cardW, cardY + cardH - radius);
+        ctx.quadraticCurveTo(cardX + cardW, cardY + cardH, cardX + cardW - radius, cardY + cardH);
+        ctx.lineTo(cardX + radius, cardY + cardH);
+        ctx.quadraticCurveTo(cardX, cardY + cardH, cardX, cardY + cardH - radius);
+        ctx.lineTo(cardX, cardY + radius);
+        ctx.quadraticCurveTo(cardX, cardY, cardX + radius, cardY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Reset shadow
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Calculate actual metrics
+        const baseTotal = state.calculations.total;
+        let pledgeSavingsTotal = 0;
+        state.pledgedActions.forEach(actionId => {
+            pledgeSavingsTotal += EcoActions.getActionSavings(actionId, state.calculations.breakdown, state.inputs);
+        });
+        const adjustedSavings = Math.min(baseTotal, pledgeSavingsTotal);
+        const currentFootprint = Math.max(0, baseTotal - adjustedSavings);
+        const offsetTonne = state.offsetTrees / 50.0;
+        const netFootprint = Math.max(0, currentFootprint - offsetTonne);
+
+        const colW = cardW / 4;
+        const colY = cardY + 50;
+
+        ctx.textAlign = 'center';
+        
+        // Col 1: Baseline
+        ctx.font = 'bold 20px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#ef4444';
+        ctx.fillText(`${baseTotal.toFixed(1)} t`, cardX + colW * 0.5, colY);
+        ctx.font = 'bold 10px "DM Sans", sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('BASELINE EMISSIONS', cardX + colW * 0.5, colY + 30);
+        ctx.font = 'normal 10px "DM Sans", sans-serif';
+        ctx.fillText('(CO₂e / year)', cardX + colW * 0.5, colY + 45);
+
+        // Col 2: Pledges Saved
+        ctx.font = 'bold 20px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#10b981';
+        ctx.fillText(`${adjustedSavings.toFixed(1)} t`, cardX + colW * 1.5, colY);
+        ctx.font = 'bold 10px "DM Sans", sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('PLEDGED SAVINGS', cardX + colW * 1.5, colY + 30);
+        ctx.font = 'normal 10px "DM Sans", sans-serif';
+        ctx.fillText('(CO₂e / year)', cardX + colW * 1.5, colY + 45);
+
+        // Col 3: Trees Offset
+        ctx.font = 'bold 20px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#059669';
+        ctx.fillText(`${state.offsetTrees}`, cardX + colW * 2.5, colY);
+        ctx.font = 'bold 10px "DM Sans", sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('VIRTUAL TREES', cardX + colW * 2.5, colY + 30);
+        ctx.font = 'normal 10px "DM Sans", sans-serif';
+        ctx.fillText(`(Offset: ${offsetTonne.toFixed(1)} t)`, cardX + colW * 2.5, colY + 45);
+
+        // Col 4: Net Footprint
+        ctx.font = 'bold 20px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(`${netFootprint.toFixed(2)} t`, cardX + colW * 3.5, colY);
+        ctx.font = 'bold 10px "DM Sans", sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('NET FOOTPRINT', cardX + colW * 3.5, colY + 30);
+        ctx.font = 'normal 10px "DM Sans", sans-serif';
+        ctx.fillText('(CO₂e / year)', cardX + colW * 3.5, colY + 45);
+
+        // 10. Date and Signatures
+        const todayStr = new Date().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+
+        ctx.textAlign = 'left';
+        ctx.font = 'normal 12px "DM Sans", sans-serif';
+        ctx.fillStyle = '#475569';
+        ctx.fillText(`Date: ${todayStr}`, 100, 500);
+
+        // Seal / Badge
+        const sealX = width / 2;
+        const sealY = 500;
+        ctx.beginPath();
+        ctx.arc(sealX, sealY, 32, 0, 2 * Math.PI);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(sealX, sealY, 28, 0, 2 * Math.PI);
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '16px "DM Sans", sans-serif';
+        ctx.fillStyle = '#78350f';
+        ctx.fillText('★', sealX, sealY);
+
+        // Signature
+        ctx.textAlign = 'right';
+        ctx.font = 'italic 16px "Georgia", serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText('NetZeroIQ Engine', width - 100, 490);
+        
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(width - 250, 500);
+        ctx.lineTo(width - 100, 500);
+        ctx.stroke();
+
+        ctx.font = 'normal 10px "DM Sans", sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('Authorized Verification Seal', width - 100, 515);
+
+        // 11. Trigger Download
+        try {
+            const dataUrl = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.download = 'netzeroiq-certificate.png';
+            link.href = dataUrl;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Certificate downloaded successfully!", "success");
+        } catch (err) {
+            console.error("Failed to export certificate canvas to PNG: ", err);
+            showToast("Failed to download certificate.", "danger");
+        }
+    }
+
+    const btnDownloadCert = document.getElementById('btnDownloadCert');
+    if (btnDownloadCert) {
+        btnDownloadCert.addEventListener('click', downloadCertificate);
+    }
 
     // =========================================================================
     // DYNAMIC WIZARD CONTROLLER
@@ -754,6 +1096,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function init() {
         loadState();
         syncStateToFormFields();
+        
+        // Sync offset trees slider value
+        const offsetSlider = document.getElementById('sliderOffsetTrees');
+        if (offsetSlider) {
+            offsetSlider.value = state.offsetTrees;
+        }
+
         updateAnalytics();
         renderActionsPlanner('all');
 

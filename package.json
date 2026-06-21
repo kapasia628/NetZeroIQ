@@ -1,0 +1,17 @@
+{
+  "name": "netzeroiq",
+  "version": "1.0.0",
+  "description": "Personal Carbon Footprint Tracker & Sustainability Awareness Platform",
+  "main": "js/app.js",
+  "scripts": {
+    "test": "node test.js"
+  },
+  "keywords": [
+    "carbon-footprint",
+    "calculator",
+    "sustainability",
+    "climate-change"
+  ],
+  "author": "Eco Explorer",
+  "license": "MIT"
+}

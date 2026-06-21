@@ -201,8 +201,14 @@ const EcoActions = (() => {
         return action.calculateImpact(breakdown, inputs);
     }
 
-    return {
+    const exportsObj = {
         ACTIONS,
         getActionSavings
     };
+
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = exportsObj;
+    }
+
+    return exportsObj;
 })();

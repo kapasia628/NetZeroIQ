@@ -121,7 +121,11 @@
                             <h1 id="dashboard-title">Overview Dashboard</h1>
                             <p class="text-muted">Track, analyze, and pledges to lower your annual ecological impact.</p>
                         </div>
-                        <div class="header-actions">
+                        <div class="header-actions" style="display: flex; gap: 8px;">
+                            <button class="btn btn-secondary" id="btnDownloadCert" disabled>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 12l-4-4m4 4l4-4M4 17v4h16v-4"/></svg>
+                                Get Eco-Certificate
+                            </button>
                             <button class="btn btn-primary" id="btnQuickCalc">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                                 Calculate Footprint
@@ -240,21 +244,81 @@
                         </div>
                     </div>
 
-                    <!-- Recent Pledges Panel -->
-                    <div class="card spacing-top">
-                        <div class="card-header flex-header">
-                            <div>
-                                <h2 class="card-title">Active Reduction Plan</h2>
-                                <p class="card-subtitle">Pledges you have committed to for lowering your footprint.</p>
-                            </div>
-                            <button class="btn btn-secondary" id="btnManagePledges">Manage Pledges</button>
-                        </div>
-                        <div class="card-content">
-                            <div class="active-pledges-list" id="activePledgesList">
-                                <!-- Filled by app.js -->
-                                <div class="empty-state">
-                                    <p>No active pledges. Go to the Eco-Action Planner to start making commitments!</p>
+                    <!-- Dashboard Row 2: Active Pledges & Tree Offset Simulator -->
+                    <div class="dashboard-grid spacing-top">
+                        
+                        <!-- Recent Pledges Panel -->
+                        <div class="card grid-span-2">
+                            <div class="card-header flex-header">
+                                <div>
+                                    <h2 class="card-title">Active Reduction Plan</h2>
+                                    <p class="card-subtitle">Pledges you have committed to for lowering your footprint.</p>
                                 </div>
+                                <button class="btn btn-secondary" id="btnManagePledges">Manage Pledges</button>
+                            </div>
+                            <div class="card-content">
+                                <div class="active-pledges-list" id="activePledgesList">
+                                    <!-- Filled by app.js -->
+                                    <div class="empty-state">
+                                        <p>No active pledges. Go to the Eco-Action Planner to start making commitments!</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Carbon Offset Tree Simulator Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Carbon Offset Simulator</h2>
+                                <p class="card-subtitle">Neutralize your footprint by planting virtual trees.</p>
+                            </div>
+                            <div class="card-content offset-container">
+                                <div class="offset-stats-row" style="display: flex; justify-content: space-between; margin-bottom: 16px;">
+                                    <div class="offset-stat-box">
+                                        <span class="text-muted" style="font-size: 0.8rem; font-weight: bold; display: block;">REMAINING</span>
+                                        <strong id="valRemainingFootprint" style="font-size: 1.15rem; font-family: var(--font-mono);">0.0 t</strong>
+                                    </div>
+                                    <div class="offset-stat-box" style="text-align: right;">
+                                        <span class="text-muted" style="font-size: 0.8rem; font-weight: bold; display: block;">NET FOOTPRINT</span>
+                                        <strong class="color-success-text" id="valNetFootprint" style="font-size: 1.15rem; font-family: var(--font-mono);">0.0 t</strong>
+                                    </div>
+                                </div>
+                                <div class="goal-slider-wrapper">
+                                    <div class="slider-labels">
+                                        <span>Virtual Trees Planted</span>
+                                        <span class="value-highlight" id="lblTreesPlanted">0 Trees</span>
+                                    </div>
+                                    <input type="range" id="sliderOffsetTrees" min="0" max="400" value="0" step="5" class="custom-slider" aria-label="Virtual Trees Planted">
+                                </div>
+                                <div class="tree-forest-display" id="treeForestDisplay" style="margin-top: 14px; min-height: 48px; border: 1px dashed var(--border-color); border-radius: var(--radius-md); padding: 8px; font-size: 1.25rem; display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; max-height: 120px; overflow-y: auto;">
+                                    <!-- Populated with 🌲 emojis -->
+                                </div>
+                                <div class="offset-info-box" style="margin-top: 14px; background-color: var(--bg-app); padding: 10px; border-radius: var(--radius-md); font-size: 0.775rem; color: var(--text-muted); border: 1px solid var(--border-color);">
+                                    <p>🌳 It takes <strong>50 mature trees</strong> roughly 1 year to offset 1 metric tonne of CO₂e.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Share Your Progress -->
+                    <div class="card spacing-top">
+                        <div class="card-header">
+                            <h2 class="card-title">Share Your Impact</h2>
+                            <p class="card-subtitle">Generate a custom text update to share your net-zero journey on LinkedIn.</p>
+                        </div>
+                        <div class="card-content share-container" style="display: flex; flex-direction: column; gap: 16px;">
+                            <div class="share-preview-box" style="background-color: var(--bg-app); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; font-size: 0.875rem; color: var(--text-main); font-family: var(--font-sans); line-height: 1.5; white-space: pre-wrap;" id="shareTextPreview">
+                                Calculate your carbon footprint to generate your custom post.
+                            </div>
+                            <div class="share-actions-row" style="display: flex; gap: 10px; justify-content: flex-end;">
+                                <button class="btn btn-secondary" id="btnCopyShareText">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                    Copy Post Text
+                                </button>
+                                <button class="btn btn-primary" id="btnShareLinkedIn">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                                    Share on LinkedIn
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -682,6 +746,9 @@
             <div class="toast-container" id="toastContainer"></div>
         </div>
     </div>
+
+    <!-- Hidden Canvas for Certificate Generation -->
+    <canvas id="certCanvas" width="800" height="600" style="display: none;"></canvas>
 
     <!-- Application JavaScript Source Files -->
     <script src="js/calculator.js"></script>

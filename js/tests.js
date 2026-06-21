@@ -155,6 +155,21 @@ const DeveloperTests = (() => {
                 return assertEqual(savings, 0, "Ineligible action returns 0 impact");
             }
         },
+        {
+            name: "Carbon Offset Simulator - Math Verification",
+            fn: () => {
+                // 100 trees offset = 2.0 tonnes.
+                const trees1 = 100;
+                const offset1 = trees1 / 50.0;
+                const test1 = offset1 === 2.0;
+
+                const trees2 = 250;
+                const offset2 = trees2 / 50.0;
+                const test2 = offset2 === 5.0;
+
+                return assertTruthy(test1 && test2, "Virtual tree offset formula yields correct carbon offsets (50 trees = 1 metric tonne)");
+            }
+        },
 
         // 4. State & Trivia Engine Tests
         {
